@@ -5,6 +5,53 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
+  /* ===== COMIC PAGE SETTINGS: change the values, save, refresh ===== */
+  :root {
+    --page-color: #ffffff;    /* background color */
+    --page-image: none;       /* background picture, e.g. url('mybackground.png') */
+
+    --cover-width: 400px;     /* size of the cover */
+    --space-between: 16px;    /* gap between cover and buttons */
+
+    --cover-right: 250px;       /* move cover: bigger = right, negative = left */
+    --cover-down: 150px;        /* bigger = down, negative = up */
+
+    --buttons-right: 250px;     /* move title + buttons: bigger = right, negative = left */
+    --buttons-down: 220px;      /* bigger = down, negative = up */
+  }
+
+  /* ===== ONE COMIC ONLY: lines here override the settings above ===== */
+  /* Comic 1: Blood of the Android (left) */
+  #detail[data-comic="1"] {
+    --page-color: #ffffff;
+    --page-image: url('botapopUp.jpg');
+
+  }
+  /* Comic 2 (right) */
+  #detail[data-comic="2"] {
+    --page-color: #ffffff;
+    --page-image: url('vsBackground.jpg');
+    --cover-right: 250px;       /* move cover: bigger = right, negative = left */
+    --cover-down: 150px;        /* bigger = down, negative = up */
+
+    --buttons-right: 220px;     /* move title + buttons: bigger = right, negative = left */
+    --buttons-down: 220px;      /* bigger = down, negative = up */
+  
+  }
+
+  /* ===== PHONE BACKGROUNDS: only used on narrow screens ===== */
+  @media (max-width: 768px) {
+    /* Comic 1: Blood of the Android */
+    #detail[data-comic="1"] {
+      --page-color: #ffffff;
+      --page-image: url('botapopUpMobile.jpg');   /* put your phone picture here */
+    }
+    /* Comic 2 */
+    #detail[data-comic="2"] {
+      --page-color: #ffffff;
+      --page-image: url('vsBackgroundMobile.jpg');   /* put your phone picture here */
+    }
+  }
   body {
     background-image: url('null.png'), linear-gradient(rgba(68, 56, 56, 0.5), rgba(0, 0, 0, 0.0)), url('VSnoTextCover.png');
     background-repeat: no-repeat, no-repeat, no-repeat;
@@ -53,6 +100,23 @@
     margin-left: 5%;
   }
 
+  /* Comic floats up on hover, click opens its full page */
+  .comic-slot { position: relative; min-height: 100px; transition: transform .25s, filter .25s; }
+  .comic-slot:hover, .comic-slot:focus-within { transform: translateY(-14px); filter: drop-shadow(0 16px 12px rgba(0,0,0,.7)); }
+  .cover-btn { position: absolute; inset: 0; width: 100%; z-index: 5; background: transparent; border: 0; cursor: pointer; }
+
+  .detail { position: fixed; inset: 0; z-index: 10000; overflow-y: auto; background: var(--page-color) var(--page-image) center / cover no-repeat; color: #111; font-family: "Helvetica Neue", Arial, sans-serif;
+            opacity: 0; visibility: hidden; transform: scale(.6); transition: opacity .3s, transform .3s, visibility .3s; }
+  .detail.open { opacity: 1; visibility: visible; transform: none; }
+  .back-arrow { position: fixed; top: 16px; left: 16px; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 10px 20px 10px 14px;
+                background: white; color: #111; border: 1px solid #ddd; border-radius: 30px; box-shadow: 0 3px 12px rgba(0,0,0,.12); font: 600 15px "Helvetica Neue", Arial, sans-serif; cursor: pointer; transition: transform .2s, color .2s; }
+  .back-arrow:hover { color: #e60000; transform: translateX(-3px); }
+  .columns { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--space-between); max-width: 1000px; margin: 0 auto; padding: 85px 20px 100px; }
+  .preview { flex: 0 1 var(--cover-width); min-width: 0; text-align: center; position: relative; left: var(--cover-right); top: var(--cover-down); }
+  .info { flex: 0 1 260px; position: relative; left: var(--buttons-right); top: var(--buttons-down); }
+  /* phones: ignore the moves so nothing slides off the screen */
+  @media (max-width: 768px) { .preview, .info { left: 0; top: 0; } }
+  .pdf-btn { display: block; box-sizing: border-box; width: 220px; height: 48px; line-height: 44px; margin: 10px auto; text-align: center; font-size: 15px; color: #fff; background: #a70000; text-decoration: none; border: 0px solid #000; border-radius: 3px; }
 @media (max-width: 768px) {
     html, body {
       width: 100%;
@@ -62,9 +126,9 @@
     }
     
     body { 
-      background-image: url('Frame.png'), linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.1)), url('test.png'); 
-      background-size: 0% 0%, 100% 100%, 240% 100%; 
-      background-position: -1000,0,50% -550px;
+      background-image: url('Frame.png'), linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.1)), url('book.jpg'); 
+      background-size: 0% 0%, 100% 100%, 250% 120%; 
+      background-position: -1000px 0, 0 0, 50% -550px;
       background-attachment: scroll, scroll, scroll;
       background-color: black;
     }
@@ -124,6 +188,24 @@
       text-align: center !important;
     }
   }
+
+  /* Comic page shows only the comic you clicked, and nothing from the shelf */
+  #detail[data-comic="1"] #title2, #detail[data-comic="2"] #title1,
+  #detail[data-comic="1"] #cover2, #detail[data-comic="1"] #buy2,
+  #detail[data-comic="2"] #cover1, #detail[data-comic="2"] #buy1 { display: none !important; }
+  body.comic-open .shelf, body.comic-open .reviveLogo { visibility: hidden !important; }
+
+  /* Text box on the comic page */
+  .blurb { max-width: 260px; margin: 0 auto 12px; padding-top: 12px; border-top: 2px solid #000; color: #000; font-size: 15px; line-height: 1.4; text-align: center; }
+
+  /* Phones: the pop-up stays still (no scrolling or dragging) */
+  @media (max-width: 768px) {
+    .detail { overflow: hidden; overscroll-behavior: none; touch-action: pinch-zoom; }
+    .columns { padding: 75px 16px 16px; gap: 8px; transform-origin: top center; }
+    .preview { flex-basis: 220px; max-width: 220px; }   /* cover size on phones */
+    .info { flex-basis: 100%; }
+    .blurb { max-width: 320px; font-size: 14px; }
+  }
 </style>
 </head>
 <body>
@@ -144,9 +226,6 @@
   </div>
 </div>
 
-
-
-
 <div class="shelf" style=" padding: 20px; font-family: sans-serif; width:60%; margin: 0 auto; margin-right: 36%; ">
     
     <table class="table" style="width: 100%; border-collapse: collapse; background-color: rgba(0,0,0,0.4); outline: 2px solid #ff4a4a; ">
@@ -154,318 +233,208 @@
             <tr>
                 <!-- Shelf Slot 1 -->
                 <td style="width: 20%; padding: 15px; border: 1px solid hsl(240, 11%, 23%); vertical-align: top; ">
-                    <div id='product-component-1790047905283' style="width: 100%;"></div>
+                    <div class="comic-slot">
+                      <div id="product-component-1790047905283" style="width: 100%;"></div>
+                      <button class="cover-btn" onclick="openComic(1)" aria-label="Open comic 1"></button>
+                    </div>
+                    <div id="shelfbuy1"></div>
                 </td>
                 
                 <!-- Shelf Slot 2 -->
                 <td style="width: 20%; padding: 15px; border: 1px solid #333340; vertical-align: top;">
-                  <div id='product-component-1790054226587'></div>
-
+                    <div class="comic-slot">
+                      <div id="product-component-1790054226587"></div>
+                      <button class="cover-btn" onclick="openComic(2)" aria-label="Open comic 2"></button>
+                    </div>
+                    <div id="shelfbuy2"></div>
                 </td>
                 
                 <!-- Shelf Slot 3 -->
                 <td style="width: 20%; padding: 15px; border: 1px solid #333340; vertical-align: top;text-align: center;">
-                    <!-- Third product div goes here -->
-                  <div><img src="placeHoldComic.png" style="max-width: 100%;height: auto;"> 
-                  </div>
-                  <p style="text-align: center; margin-left: -4%; margin-top: 35px;font-size:25px;">Coming Soon.</p>
-
+                  <div><img src="placeHoldComic.png" style="max-width: 100%;height: auto;"></div>
+                  <p style="text-align: center; margin-left: -4%; margin-top: 35px;font-size:25px; color: white;">Coming Soon.</p>
                 </td>
-                
-
             </tr>
         </tbody>
     </table>
 </div>
 
-
-<script type="text/javascript">
-/*<![CDATA[*/
-(function () {
-  var scriptURL = 'https://sdks.shopifycdn.com/buy-button/latest/buy-button-storefront.min.js';
-  if (window.ShopifyBuy) {
-    if (window.ShopifyBuy.UI) {
-      ShopifyBuyInit();
-    } else {
-      loadScript();
-    }
-  } else {
-    loadScript();
-  }
-  function loadScript() {
-    var script = document.createElement('script');
-    script.async = true;
-    script.src = scriptURL;
-    (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(script);
-    script.onload = ShopifyBuyInit;
-  }
-  function ShopifyBuyInit() {
-    var client = ShopifyBuy.buildClient({
-      domain: 'aqangf-0d.myshopify.com',
-      storefrontAccessToken: '52f949550844429fc6daac5a505754dd',
-    });
-    ShopifyBuy.UI.onReady(client).then(function (ui) {
-      ui.createComponent('product', {
-        id: '10268201025596',
-        node: document.getElementById('product-component-1790047905283'),
-        moneyFormat: '%24%7B%7Bamount%7D%7D',
-        options: {
-"product": {
-  "styles": {
-    "product": {
-      "@media (min-width: 601px)": {
-        "max-width": "calc(25% - 20px)",
-        "margin-left": "20px",
-        "margin-bottom": "50px"
-      }
-    },
-    "title": {
-      "color": "#FFFFFF"
-    },
-    "price": {
-      "color": "#FFFFFF"
-    },
-    "button": {
-      ":hover": {
-        "background-color": "#e60000"
-      },
-      "background-color": "#ff0000",
-      ":focus": {
-        "background-color": "#e60000"
-      }
-    }
-  },
-  "text": {
-    "button": "Add to cart"
-  }
-},
-
-  "productSet": {
-    "styles": {
-      "products": {
-        "@media (min-width: 601px)": {
-          "margin-left": "-20px"
-        }
-      }
-    }
-  },
-  "modalProduct": {
-    "contents": {
-      "img": false,
-      "imgWithCarousel": true,
-      "button": false,
-      "buttonWithQuantity": true
-    },
-    "styles": {
-      "product": {
-        "@media (min-width: 601px)": {
-          "max-width": "100%",
-          "margin-left": "0px",
-          "margin-bottom": "0px"
-        }
-      },
-      "button": {
-        ":hover": {
-          "background-color": "#e60000"
-        },
-        "background-color": "#ff0000",
-        ":focus": {
-          "background-color": "#e60000"
-        }
-      }
-    },
-    "text": {
-      "button": "Add to cart"
-    }
-  },
-  "option": {},
-  "cart": {
-    "styles": {
-      "button": {
-        ":hover": {
-          "background-color": "#e60000"
-        },
-        "background-color": "#ff0000",
-        ":focus": {
-          "background-color": "#e60000"
-        }
-      }
-    },
-    "text": {
-      "total": "Subtotal",
-      "notice": "Shipping is added at checkout.",
-      "button": "Checkout"
-    }
-  },
-  "toggle": {
-    "styles": {
-      "toggle": {
-        "background-color": "#ff0000",
-        ":hover": {
-          "background-color": "#e60000"
-        },
-        ":focus": {
-          "background-color": "#e60000"
-        }
-      }
-    }
-  }
-},
-      });
-    });
-  }
-})();
-/*]]>*/
-</script>
-
-<script type="text/javascript">
-/*<![CDATA[*/
-(function () {
-  var scriptURL = 'https://sdks.shopifycdn.com/buy-button/latest/buy-button-storefront.min.js';
-  if (window.ShopifyBuy) {
-    if (window.ShopifyBuy.UI) {
-      ShopifyBuyInit();
-    } else {
-      loadScript();
-    }
-  } else {
-    loadScript();
-  }
-  function loadScript() {
-    var script = document.createElement('script');
-    script.async = true;
-    script.src = scriptURL;
-    (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(script);
-    script.onload = ShopifyBuyInit;
-  }
-  function ShopifyBuyInit() {
-    var client = ShopifyBuy.buildClient({
-      domain: 'aqangf-0d.myshopify.com',
-      storefrontAccessToken: '52f949550844429fc6daac5a505754dd',
-    });
-    ShopifyBuy.UI.onReady(client).then(function (ui) {
-      ui.createComponent('product', {
-        id: '10307416653884',
-        node: document.getElementById('product-component-1790054226587'),
-        moneyFormat: '%24%7B%7Bamount%7D%7D',
-        options: {
-"product": {
-  "styles": {
-    "product": {
-      "@media (min-width: 601px)": {
-        "max-width": "calc(25% - 20px)",
-        "margin-left": "20px",
-        "margin-bottom": "50px"
-      }
-    },
-    "title": {
-      "color": "#FFFFFF"
-    },
-    "price": {
-      "color": "#FFFFFF"
-    },
-    "button": {
-      ":hover": {
-        "background-color": "#e60000"
-      },
-      "background-color": "#ff0000",
-      ":focus": {
-        "background-color": "#e60000"
-      }
-    }
-  },
-  "text": {
-    "button": "Add to cart"
-  }
-},
-
-  "productSet": {
-    "styles": {
-      "products": {
-        "@media (min-width: 601px)": {
-          "margin-left": "-20px"
-        }
-      }
-    }
-  },
-  "modalProduct": {
-    "contents": {
-      "img": false,
-      "imgWithCarousel": true,
-      "button": false,
-      "buttonWithQuantity": true
-    },
-    "styles": {
-      "product": {
-        "@media (min-width: 601px)": {
-          "max-width": "100%",
-          "margin-left": "0px",
-          "margin-bottom": "0px"
-        }
-      },
-      "button": {
-        ":hover": {
-          "background-color": "#e60000"
-        },
-        "background-color": "#ff0000",
-        ":focus": {
-          "background-color": "#e60000"
-        }
-      }
-    },
-    "text": {
-      "button": "Add to cart"
-    }
-  },
-  "option": {},
-  "cart": {
-    "styles": {
-      "button": {
-        ":hover": {
-          "background-color": "#e60000"
-        },
-        "background-color": "#ff0000",
-        ":focus": {
-          "background-color": "#e60000"
-        }
-      }
-    },
-    "text": {
-      "total": "Subtotal",
-      "notice": "Shipping is added at checkout.",
-      "button": "Checkout"
-    }
-  },
-  "toggle": {
-    "styles": {
-      "toggle": {
-        "background-color": "#ff0000",
-        ":hover": {
-          "background-color": "#e60000"
-        },
-        ":focus": {
-          "background-color": "#e60000"
-        }
-      }
-    }
-  }
-},
-      });
-    });
-  }
-})();
-/*]]>*/
-</script>
-
 <div class="reviveLogo" style="position: fixed; bottom: -10px; right: -150px; z-index: 10;">
   <img src="ReviveLogo.png" style="width: 50%; display: block;">
 </div>
 
-</body>
+<div class="detail" id="detail">
+  <button class="back-arrow" onclick="history.back()" aria-label="Back to comics"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+  <div class="columns">
+    <div class="preview">
+      <div id="cover1"></div>
+      <div id="cover2"></div>
+    </div>
+    <div class="info">
+      <div id="title1"></div>
+      <div id="title2"></div>
+      <p class="blurb" id="blurb"></p>
+      <div id="buy1"></div>
+      <div id="buy2"></div>
+      <!-- the PDF file for each preview is set in the script below -->
+      <a class="pdf-btn" id="pdfLink" href="#" target="_blank" rel="noopener">Preview</a>
+    </div>
+  </div>
+</div>
+
 <script>
-  function toggleMenu() {
-    var x = document.getElementById("navLinks");
-    x.classList.toggle("responsive");
+  // Your preview PDFs: change these to your file names or links
+  var pdfs = { 1: 'preview1.pdf', 2: 'preview2.pdf' };
+
+  // Your 3 sentences for each comic: replace the words between the quotes
+  var blurbs = {
+    1: "This is the first sentence about Blood of the Android. This is the second sentence. This is the third sentence.",
+    2: "This is the first sentence about the second comic. This is the second sentence. This is the third sentence."
+  };
+
+  var buildDetail = null; // set once Shopify has loaded
+
+  // On phones, shrink the pop-up if needed so it all fits without scrolling
+  function fitToScreen() {
+    var detail = document.getElementById('detail');
+    var box = detail.querySelector('.columns');
+    var scale = window.innerWidth <= 768 ? Math.min(1, detail.clientHeight / box.offsetHeight) : 1;
+    box.style.transform = scale < 1 ? 'scale(' + scale + ')' : '';
   }
+  window.addEventListener('resize', fitToScreen);
+  if (window.ResizeObserver) new ResizeObserver(fitToScreen).observe(document.querySelector('.columns'));
+
+  function toggleMenu() {
+    document.getElementById("navLinks").classList.toggle("responsive");
+  }
+
+  // The "#comic1" in the address makes the phone's back button work too
+  function openComic(n) { location.hash = 'comic' + n; }
+
+  function showFromAddress() {
+    var match = location.hash.match(/^#comic([12])$/);
+    var detail = document.getElementById('detail');
+    if (match) {
+      var n = Number(match[1]);
+      detail.dataset.comic = n; // picks that comic's settings
+      for (var k = 1; k <= 2; k++) {
+        document.getElementById('cover' + k).style.display = k === n ? 'block' : 'none';
+        document.getElementById('buy' + k).style.display = k === n ? 'block' : 'none';
+        document.getElementById('title' + k).style.display = k === n ? 'block' : 'none';
+      }
+      document.getElementById('pdfLink').href = pdfs[n];
+      document.getElementById('blurb').textContent = blurbs[n];
+      setTimeout(fitToScreen, 400);
+      detail.scrollTop = 0;
+      setTimeout(function () { if (buildDetail) buildDetail(n); }, 350); // after the expand animation
+    }
+    detail.classList.toggle('open', !!match);
+    document.body.classList.toggle('comic-open', !!match);
+    document.body.style.overflow = match ? 'hidden' : '';
+  }
+  window.addEventListener('hashchange', showFromAddress);
+  showFromAddress();
+
+  // Load Shopify once, then draw both covers
+  var script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://sdks.shopifycdn.com/buy-button/latest/buy-button-storefront.min.js';
+  script.onload = function () {
+    var client = ShopifyBuy.buildClient({
+      domain: 'aqangf-0d.myshopify.com',
+      storefrontAccessToken: '52f949550844429fc6daac5a505754dd'
+    });
+
+    ShopifyBuy.UI.onReady(client).then(function (ui) {
+      var red = { "background-color": "#ff0000", ":hover": { "background-color": "#e60000" }, ":focus": { "background-color": "#e60000" } };
+
+      function cover(productId, nodeId) {
+        ui.createComponent('product', {
+          id: productId,
+          node: document.getElementById(nodeId),
+          moneyFormat: '%24%7B%7Bamount%7D%7D',
+          options: {
+            product: {
+              contents: { img: true, title: true, price: true, options: false, button: false },
+              styles: { title: { color: "#FFFFFF" }, price: { color: "#FFFFFF" } }
+            },
+            cart: {
+              styles: { button: red },
+              text: { total: "Subtotal", notice: "Shipping is added at checkout.", button: "Checkout" }
+            },
+            toggle: { styles: { toggle: red } }
+          }
+        });
+      }
+
+      // Title, price, description and buy button on each comic's page
+      function details(productId, nodeId) {
+        ui.createComponent('product', {
+          id: productId,
+          node: document.getElementById(nodeId),
+          moneyFormat: '%24%7B%7Bamount%7D%7D',
+          options: {
+            product: {
+              contents: { img: false, title: false, price: false, description: true, options: true, button: true, buttonWithQuantity: false },
+              styles: { title: { color: "#FFFFFF" }, price: { color: "#FFFFFF" }, description: { color: "#111111" }, button: Object.assign({ "width": "220px", "height": "48px", "padding": "0", "font-size": "15px", "border-radius": "3px" }, red) },              text: { button: "Add to cart" }
+            },
+            cart: {
+              styles: { button: red },
+              text: { total: "Subtotal", notice: "Shipping is added at checkout.", button: "Checkout" }
+            },
+            toggle: { styles: { toggle: red } }
+          }
+        });
+      }
+      // Title and price sit on their own so the text can go under them
+      function heading(productId, nodeId) {
+        ui.createComponent('product', {
+          id: productId,
+          node: document.getElementById(nodeId),
+          moneyFormat: '%24%7B%7Bamount%7D%7D',
+          options: {
+            product: {
+              contents: { img: false, title: true, price: true, options: false, button: false },
+              styles: { title: { color: "#FFFFFF" }, price: { color: "#FFFFFF" } }   // title and price color
+            }
+          }
+        });
+      }
+      // Just the button (shelf) or just the picture (comic page)
+      function part(productId, nodeId, contents) {
+        ui.createComponent('product', {
+          id: productId,
+          node: document.getElementById(nodeId),
+          moneyFormat: '%24%7B%7Bamount%7D%7D',
+          options: {
+            product: { contents: contents, styles: { button: red }, text: { button: "Add to cart" } },
+            cart: { styles: { button: red }, text: { total: "Subtotal", notice: "Shipping is added at checkout.", button: "Checkout" } },
+            toggle: { styles: { toggle: red } }
+          }
+        });
+      }
+      var buttonOnly = { img: false, title: false, price: false, options: false, button: true };
+      var pictureOnly = { img: true, title: false, price: false, options: false, button: false };
+      part('10268201025596', 'shelfbuy1', buttonOnly);
+      part('10307416653884', 'shelfbuy2', buttonOnly);
+
+      // Draw a comic page only once it is on screen (hidden boxes can come out blank)
+      var ids = { 1: '10268201025596', 2: '10307416653884' };
+      var built = {};
+      buildDetail = function (n) {
+        if (built[n]) return;
+        built[n] = true;
+        part(ids[n], 'cover' + n, pictureOnly);
+        details(ids[n], 'buy' + n);
+        heading(ids[n], 'title' + n);
+      };
+      showFromAddress(); // in case a comic page is already open
+
+      cover('10268201025596', 'product-component-1790047905283');
+      cover('10307416653884', 'product-component-1790054226587');
+    });
+  };
+  document.head.appendChild(script);
 </script>
+</body>
 </html>
